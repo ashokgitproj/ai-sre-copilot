@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop-web, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: shop-web } }
+  template:
+    metadata:
+      labels: { app: shop-web, version: v1 }
+    spec:
+      containers:
+        - name: app
+          image: acraiistio28574.azurecr.io/http-echo:0.2.3
+          args: ["-listen=:5678", "-text=shop-web v1"]
+          ports: [{ containerPort: 5678 }]
+          readinessProbe: { httpGet: { path: /, port: 5678 }, periodSeconds: 5 }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop-api-v1, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: shop-api, version: v1 } }
+  template:
+    metadata:
+      labels: { app: shop-api, version: v1 }
+    spec:
+      containers:
+        - name: app
+          image: acraiistio28574.azurecr.io/http-echo:0.2.3
+          args: ["-listen=:5678", "-text=shop-api v1"]
+          ports: [{ containerPort: 5678 }]
+          readinessProbe: { httpGet: { path: /, port: 5678 }, periodSeconds: 5 }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: shop-web, namespace: shop }
+spec:
+  selector: { app: shop-web }
+  ports: [{ name: http, port: 80, targetPort: 5678 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: shop-api, namespace: shop }
+spec:
+  selector: { app: shop-api }
+  ports: [{ name: http, port: 8080, targetPort: 5678 }]

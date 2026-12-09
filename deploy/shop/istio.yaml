@@ -1,0 +1,20 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata: { name: shop-gw, namespace: shop }
+spec:
+  selector:
+    istio: aks-istio-ingressgateway-external
+  servers:
+    - port: { number: 80, name: http, protocol: HTTP }
+      hosts: ["shop.example.com"]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: { name: shop, namespace: shop }
+spec:
+  hosts: ["shop.example.com"]
+  gateways: ["shop-gw"]
+  http:
+    - match: [{ uri: { prefix: /api } }]
+      route: [{ destination: { host: shop-api, port: { number: 8080 } } }]
+    - route: [{ destination: { host: shop-web, port: { number: 80 } } }]
