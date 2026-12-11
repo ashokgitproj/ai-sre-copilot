@@ -1,5 +1,7 @@
 . "$PSScriptRoot\env.ps1"
 
+$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+
 # 1. Azure login check
 $null = az account show 2>$null
 if ($LASTEXITCODE -ne 0) {
