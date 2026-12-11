@@ -26,6 +26,14 @@ if ($ranges -notcontains "$MYIP/32") {
 } else {
     Write-Host "Allow-list already contains $MYIP"
 }
+# 3b. NSG web rule
+$nsgSrc = az network nsg rule show -g $RG --nsg-name nsg-spoke-aks -n allow-web-from-my-ip --query sourceAddressPrefix -o tsv
+if ($nsgSrc -ne "$MYIP/32") {
+    Write-Host "Updating the NSG web rule to $MYIP ..."
+    az network nsg rule update -g $RG --nsg-name nsg-spoke-aks -n allow-web-from-my-ip --source-address-prefixes "$MYIP/32" -o none
+} else {
+    Write-Host "NSG web rule already allows $MYIP"
+}
 
 # 4. Health summary
 kubectl get nodes
