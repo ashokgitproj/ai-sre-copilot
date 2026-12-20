@@ -8,6 +8,7 @@ spec:
     metadata:
       labels: { app: shop-web, version: v1 }
     spec:
+      serviceAccountName: shop-web
       containers:
         - name: app
           image: acraiistio28574.azurecr.io/http-echo:0.2.3
@@ -28,6 +29,7 @@ spec:
     metadata:
       labels: { app: shop-api, version: v1 }
     spec:
+      serviceAccountName: shop-api
       containers:
         - name: app
           image: acraiistio28574.azurecr.io/http-echo:0.2.3
@@ -51,3 +53,11 @@ metadata: { name: shop-api, namespace: shop }
 spec:
   selector: { app: shop-api }
   ports: [{ name: http, port: 8080, targetPort: 5678 }]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: shop-web, namespace: shop }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: shop-api, namespace: shop }
